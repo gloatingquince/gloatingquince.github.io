@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная Карта ТИМ-Компетенций и Конструктор Команды</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Material Icons & Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-full {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-200">
+
+    <div class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8">
+        
+        <!-- Header Section -->
+        <header class="mb-6 border-b border-slate-200 pb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Разработано для проекта BTONE</span>
+                <h1 class="text-2xl md:text-3xl font-extrabold mt-2 text-slate-800">Навигатор ТИМ-Компетенций и Конструктор ТИМ-Команды</h1>
+                <p class="text-sm text-slate-500 mt-1">Детализированная спецификация компетенций, ПО, реестр программного обеспечения и конструктор ТИМ-групп (Архитектура: Категория → Компетенция → Скиллы).</p>
+            </div>
+            
+            <!-- GitHub Link -->
+            <a class="github-link flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm hover:border-slate-300 hover:shadow transition-all duration-200 no-print group"
+            href="https://github.com/gloatingquince" 
+            target="_blank" 
+            rel="noopener noreferrer">
+                <svg class="h-5 w-5 text-slate-500 group-hover:text-slate-700 transition-colors duration-200 shrink-0" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org">
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                </svg>
+                <div class="text-xs">
+                    <span class="font-semibold block text-slate-700 group-hover:text-slate-900 transition-colors duration-200">GitHub</span>
+                </div>
+            </a>
+
+        </header>
+
+        <!-- Dynamic Status Message Box -->
+        <div id="status-message-box" class="hidden mb-4 p-4 rounded-xl border transition-all duration-300 flex items-center gap-3 text-sm">
+            <span id="status-icon" class="material-icons"></span>
+            <span id="status-text"></span>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap border-b border-slate-200 mb-6 gap-2 no-print">
+            <button onclick="switchTab('constructor')" id="btn-tab-constructor" class="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-600 transition-all">
+                <span class="material-icons text-base">group_add</span>
+                Конструктор Команды
+            </button>
+            <button onclick="switchTab('creator')" id="btn-tab-creator" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all">
+                <span class="material-icons text-base">psychology</span>
+                Редактор Компетенций
+            </button>
+            <button onclick="switchTab('software')" id="btn-tab-software" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all">
+                <span class="material-icons text-base">apps</span>
+                Реестр ПО <span id="badge-software-count" class="bg-slate-100 text-slate-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold ml-1">9</span>
+            </button>
+        </div>
+
+        <!-- TAB 2: CONSTRUCTOR CONTAINER -->
+        <div id="tab-constructor" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Settings -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                
+                <!-- Direction Selector -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <span class="material-icons text-blue-500 text-base">checklist</span>
+                            1. Направления и Разделы
+                        </h3>
+                        <button onclick="openDirectionModal()" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded-lg transition" title="Создать новое направление">
+                            <span class="material-icons text-sm">add</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 -mt-2">Выберите направления, для которых вы собираете команду:</p>
+                    <div class="flex flex-col gap-2.5" id="constructor-directions">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Stage Selector -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <span class="material-icons text-blue-500 text-base">schedule</span>
+                            2. Стадии Проекта
+                        </h3>
+                        <button onclick="openStageModal()" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded-lg transition" title="Создать новую стадию">
+                            <span class="material-icons text-sm">add</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 -mt-2">Выберите планируемые стадии:</p>
+                    <div class="flex flex-col gap-2.5" id="constructor-stages">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Export & Analytics Panel -->
+                <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md flex flex-col gap-4">
+                    <h3 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2">
+                        <span class="material-icons text-emerald-400">analytics</span>
+                        Аналитика ТИМ-Команды
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-800">
+                            <span class="text-2xl font-black block text-blue-400" id="stat-total-roles">0</span>
+                            <span class="text-[10px] text-slate-400">Всего ТИМ-ролей</span>
+                        </div>
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-800">
+                            <span class="text-lg font-black block text-indigo-400" id="stat-avg-level">1.0</span>
+                            <span class="text-[10px] text-slate-400">Средний грейд</span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-300 space-y-1 bg-slate-850 p-3 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between">
+                            <span>Автоматизация:</span>
+                            <span class="font-bold text-amber-400" id="stat-automation">Низкая</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Координация безопасности:</span>
+                            <span class="font-bold text-emerald-400" id="stat-safety">Базовая</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="generateTeamReport()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-lg">
+                            <span class="material-icons text-base">print</span>
+                            Сформировать ТИМ-Отчет
+                        </button>
+                        <button onclick="exportProject()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold p-2.5 rounded-xl text-xs flex items-center justify-center transition" title="Экспортировать конфигурацию JSON">
+                            <span class="material-icons text-base">file_download</span>
+                        </button>
+                        <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold p-2.5 rounded-xl text-xs flex items-center justify-center cursor-pointer transition" title="Импортировать конфигурацию JSON">
+                            <span class="material-icons text-base">file_upload</span>
+                            <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importProject(event)">
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Interactive Stage & Role Builder -->
+            <div class="lg:col-span-8 flex flex-col gap-6" id="stages-constructor-container">
+                <!-- Dynamically populated containers for active stages with roles inside them -->
+            </div>
+
+        </div>
+
+        <!-- TAB 3: COMPETENCY CREATOR CONTAINER -->
+        <div id="tab-creator" class="hidden flex flex-col gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="material-icons text-indigo-600">psychology</span>
+                        Конструктор Кастомных Компетенций
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Создайте новые профессиональные компетенции (Категория → Компетенция → Скиллы), привяжите ПО и внедрите их в процесс подбора.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left: Create Competency Form -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/60 flex flex-col gap-4">
+                        <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider pb-2 border-b border-slate-200 flex items-center gap-2">
+                            <span class="material-icons text-slate-500 text-base">add_circle</span>
+                            Новая компетенция
+                        </h3>
+
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-600">Название компетенции</label>
+                            <input type="text" id="comp-title" placeholder="Например, Расчет строительных конструкций" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-600">Категория (группировка)</label>
+                            <select id="comp-category" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                                <option value="Моделирование">Моделирование</option>
+                                <option value="Координация">Координация</option>
+                                <option value="Автоматизация">Автоматизация</option>
+                                <option value="Нормативная база">Нормативная база</option>
+                                <option value="Управление">Управление</option>
+                            </select>
+                        </div>
+
+                        <!-- Software Association Checkboxes -->
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-600">Связанное программное обеспечение (ПО)</label>
+                            <p class="text-[10px] text-slate-400 mb-2">Выберите ПО из реестра, задействованное в этой компетенции</p>
+                            <div id="comp-software-checkboxes" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-3 bg-white border border-slate-200 rounded-xl">
+                                <!-- Filled dynamically by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Skills adding sub-form -->
+                        <div class="flex flex-col gap-2 bg-white p-4 rounded-xl border border-slate-200">
+                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                                <span class="material-icons text-sm text-indigo-500">format_list_bulleted</span>
+                                Добавление навыков компетенции с грейдом (Jun / Mid / Sen)
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="skill-input-temp" placeholder="Например, Построение аналитической модели" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:bg-white">
+                                <select id="skill-grade-temp" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
+                                    <option value="jun">Jun</option>
+                                    <option value="mid">Mid</option>
+                                    <option value="sen">Sen</option>
+                                </select>
+                                <button onclick="addTemporarySkillToList()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1">
+                                    <span class="material-icons text-sm">add</span> Добавить
+                                </button>
+                            </div>
+                            <ul id="temporary-skills-list" class="flex flex-col gap-1.5 mt-2 max-h-32 overflow-y-auto">
+                                <li class="text-[11px] text-slate-400 italic">Навыки еще не добавлены</li>
+                            </ul>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="saveNewCompetency()" id="btn-save-competency" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all">
+                                <span class="material-icons text-sm" id="icon-save-competency">save</span> <span id="text-save-competency">Сохранить и обновить систему</span>
+                            </button>
+                            <button onclick="cancelEditCompetency()" id="btn-cancel-edit-competency" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center gap-1 transition-all">
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Existing Competencies List -->
+                    <div class="flex flex-col gap-4">
+                        <div class="pb-2 border-b border-slate-200 flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="material-icons text-slate-500 text-base">list</span>
+                                    База компетенций
+                                </h3>
+                                <span id="custom-comp-count" class="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-bold">5</span>
+                            </div>
+                            <!-- Search & Filter Controls -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="relative">
+                                    <input type="text" id="comp-search-input" oninput="renderCustomCompetencies()" placeholder="Поиск по компетенциям и навыкам..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:bg-white focus:border-indigo-500">
+                                    <span class="material-icons text-slate-400 text-sm absolute left-2.5 top-2.5">search</span>
+                                </div>
+                                <select id="comp-filter-category" onchange="renderCustomCompetencies()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:bg-white focus:border-indigo-500 text-slate-700">
+                                    <option value="ALL">Все категории</option>
+                                    <option value="Моделирование">Моделирование</option>
+                                    <option value="Координация">Координация</option>
+                                    <option value="Автоматизация">Автоматизация</option>
+                                    <option value="Нормативная база">Нормативная база</option>
+                                    <option value="Управление">Управление</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="custom-competencies-container" class="flex flex-col gap-3 max-h-[500px] overflow-y-auto pr-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SOFTWARE REGISTRY CONTAINER -->
+        <div id="tab-software" class="hidden flex flex-col gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="material-icons text-blue-600">apps</span>
+                            Реестр Программного Обеспечения (ПО)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Официальный реестр программных пакетов, используемых для проектирования, расчетов и ТИМ-координации.</p>
+                    </div>
+                    <button onclick="openNewSoftwareModal()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded-xl text-xs flex items-center gap-1.5 shadow transition">
+                        <span class="material-icons text-base">add</span> Добавить ПО
+                    </button>
+                </div>
+
+                <!-- Live Software Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="software-registry-grid">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL FOR ADDING/EDITING SOFTWARE -->
+        <div id="software-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                    <h3 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2" id="software-modal-title">
+                        <span class="material-icons">add_box</span> Добавить Новое ПО
+                    </h3>
+                    <button onclick="closeSoftwareModal()" class="text-slate-400 hover:text-white transition">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                <div class="p-6 flex flex-col gap-4">
+                    <!-- Form inside Modal -->
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Название ПО *</label>
+                        <input type="text" id="sw-name" placeholder="Например, Revit, LIRA, Renga" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Вендор / Производитель</label>
+                        <input type="text" id="sw-vendor" placeholder="Например, Autodesk, АСКОН" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Категория использования</label>
+                        <select id="sw-category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                            <option value="Проектирование (ОКС)">Проектирование (ОКС)</option>
+                            <option value="Расчетный комплекс">Расчетный комплекс</option>
+                            <option value="Анализ">Анализ</option>
+                            <option value="CDE и СОД">CDE и СОД</option>
+                            <option value="Визуализация">Визуализация</option>
+                            <option value="Работа с IFC">Работа с IFC</option>
+                            <option value="3D-моделирование">3D-моделирование</option>
+                            <option value="Координация и Сводные модели">Координация и Сводные модели</option>
+                            <option value="Генплан и Инфраструктура">Генплан и Инфраструктура</option>
+                            <option value="Автоматизация и Скрипты">Автоматизация и Скрипты</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Описание / Назначение</label>
+                        <textarea id="sw-desc" rows="2" placeholder="Опишите кратко сферу применения ПО..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white"></textarea>
+                    </div>
+
+                    <div class="flex gap-3 mt-4">
+                        <button onclick="closeSoftwareModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+                            Отмена
+                        </button>
+                        <button onclick="saveNewSoftware()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg transition">
+                            Сохранить ПО
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL FOR ADDING DIRECTION -->
+        <div id="direction-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                    <h3 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-icons">add_box</span> Добавить Направление
+                    </h3>
+                    <button onclick="closeDirectionModal()" class="text-slate-400 hover:text-white transition">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                <div class="p-6 flex flex-col gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Название (например, ОВ, ВК, ЭОМ) *</label>
+                        <input type="text" id="dir-name" placeholder="ОВ — Отопление и вентиляция" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button onclick="closeDirectionModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">Отмена</button>
+                        <button onclick="saveNewDirection()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg transition">Сохранить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL FOR ADDING STAGE -->
+        <div id="stage-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                    <h3 class="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-icons">add_box</span> Добавить Стадию
+                    </h3>
+                    <button onclick="closeStageModal()" class="text-slate-400 hover:text-white transition">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                <div class="p-6 flex flex-col gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Название стадии *</label>
+                        <input type="text" id="stage-name" placeholder="Например, ОИ - Инженерные изыскания" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-600">Описание (кратко)</label>
+                        <input type="text" id="stage-desc" placeholder="Краткое описание задач..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button onclick="closeStageModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">Отмена</button>
+                        <button onclick="saveNewStage()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg transition">Сохранить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRINTABLE REPORT OVERLAY / PRINT VIEW (HIDDEN IN BASE UI) -->
+        <div id="team-report-view" class="hidden bg-white p-8 rounded-3xl border border-slate-300 shadow-xl max-w-4xl mx-auto flex flex-col gap-6 print-full">
+            <div class="flex flex-wrap justify-between items-center border-b-2 border-slate-800 pb-4 no-print gap-2">
+                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase">Сводный документ</span>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow">
+                        <span class="material-icons text-sm">print</span> Печать / PDF
+                    </button>
+                    <button onclick="exportProject()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow">
+                        <span class="material-icons text-sm">download</span> JSON
+                    </button>
+                    <button onclick="exportTeamToTXT()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow">
+                        <span class="material-icons text-sm">description</span> TXT Отчет
+                    </button>
+                    <button onclick="copyReportToClipboard()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow">
+                        <span class="material-icons text-sm">content_copy</span> Копировать
+                    </button>
+                    <button onclick="closeReportView()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg text-xs">
+                        Назад
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Header -->
+            <div class="text-center pb-4 border-b border-slate-200">
+                <h2 class="text-xl font-black text-slate-900 uppercase tracking-wide">Паспорт Ресурсной ТИМ-Модели Проекта</h2>
+                <p class="text-xs text-slate-500 mt-1">Разработан на основании ТИМ-Навигатора компании • Дата: <span id="report-date">--.--.----</span></p>
+            </div>
+
+            <!-- Report Details Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <div>
+                    <span class="text-slate-400 block uppercase font-bold text-[9px]">Выбранные разделы:</span>
+                    <span class="font-bold text-slate-700" id="report-directions-list">не указано</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block uppercase font-bold text-[9px]">Стадии проектирования:</span>
+                    <span class="font-bold text-slate-700" id="report-stages-list">не указано</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block uppercase font-bold text-[9px]">Общая численность ТИМ-группы:</span>
+                    <span class="font-bold text-slate-700" id="report-total-count">0 человек</span>
+                </div>
+            </div>
+
+            <!-- Stages Breakdown -->
+            <div class="flex flex-col gap-6" id="report-stages-breakdown">
+                <!-- Dynamically filled during generation -->
+            </div>
+
+            <!-- Footer for printing -->
+            <div class="border-t border-slate-200 pt-4 mt-6 text-[10px] text-slate-400 flex justify-between items-center">
+                <span>Матрица разработана согласно ТИМ-Стандарту на основании правил сквозного вертикального роста.</span>
+                <span>Подпись руководителя: ______________________</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT SECTION -->
+    <script>
+        const PROJECT = {
+            version: "2.0",
+
+            software: [
+            { id: 'revit', name: 'Revit', vendor: 'Autodesk', category: 'Проектирование (ОКС)', desc: 'Основной инструмент для информационного моделирования архитектуры, конструкций и инженерных сетей.' },
+            { id: 'tekla', name: 'Tekla Structures', vendor: 'Trimble', category: 'Проектирование (ОКС)', desc: 'Мощный комплекс для детального моделирования КМ/КЖД и разработки КМД.' },
+            { id: 'civil3d', name: 'Civil 3D', vendor: 'Autodesk', category: 'Генплан и Инфраструктура', desc: 'Проектирование объектов инфраструктуры, генеральных планов, автомобильных дорог.' },
+            { id: 'navis', name: 'Navisworks Manage', vendor: 'Autodesk', category: 'Координация и Сводные модели', desc: 'Сборка сводных моделей, автоматизированная проверка геометрических коллизий.' },
+            { id: 'renga', name: 'Renga', vendor: 'АСКОН', category: 'Проектирование (ОКС)', desc: 'Отечественная ТИМ-система для комплексного архитектурно-строительного проектирования.' },
+            { id: 'pilot_bim', name: 'Pilot-BIM', vendor: 'АСКОН', category: 'Координация и Сводные модели', desc: 'Среда общих данных и инструмент междисциплинарной координирующей проверки.' },
+            { id: 'lira', name: 'ЛИРА-САПР', vendor: 'LIRA Land', category: 'Расчетный комплекс', desc: 'Расчет прочности несущих железобетонных и стальных конструкций здания.' },
+            { id: 'scad', name: 'SCAD Office', vendor: 'SCAD Soft', category: 'Расчетный комплекс', desc: 'Система конечно-элементного анализа конструкций и прочностных расчетов.' },
+            { id: 'dynamo', name: 'Dynamo', vendor: 'Autodesk / Open-Source', category: 'Автоматизация и Скрипты', desc: 'Инструмент визуального программирования для автоматизации задач проектирования.' }
+            ],
+        
+            directions:  {
+                oks_ar: {
+                    id: 'oks_ar', type: 'discipline', category: 'ОКС (Объекты кап. строительства)',
+                    title: 'АР — Архитектурные решения', software: 'Revit, Blender/3ds Max, AutoCAD',
+                    description: 'Разработка объемно-планировочных решений. Основной фокус на эргономике пространства, квартирографии, раскладке материалов отделки и фасадных систем.',
+                    modeling: 'Моделирование многослойных ограждающих конструкций (стен, полов, крыш). Настройка пирогов отделки, разбивка на захватки. Архитектурные профили, карнизы, русты. Автоматический расчет квартирографии и ведомости отделки.',
+                    families: 'Разработка параметрических семейств дверей, окон и витражей с изменяемыми четвертями, импостами и фурнитурой. Настройка LOD 100-400 внутри одного семейства.',
+                    dynamo: 'Скрипты автоматической нумерации помещений по этажам, расчет инсоляционного анализа, авто-размещение дверей в квартирах, автоматическое создание отделки стен по контурам помещений.',
+                    programming: 'Написание плагинов на C# (Revit API) для пакетного экспорта листов в PDF/DWG по ГОСТ, плагины автоматической маркировки помещений с генерацией сложных ведомостей.',
+                    workflow: [
+                        { step: '1', title: 'Объемы', desc: 'Стены, перекрытия' },
+                        { step: '2', title: 'Проемы', desc: 'Параметрические окна/двери' },
+                        { step: '3', title: 'Оформление', desc: 'Авто-нумерация Dynamo' },
+                        { step: '4', title: 'Экспорт', desc: 'Пакетный вывод на печать' }
+                    ]
+                },
+                oks_kr: {
+                    id: 'oks_kr', type: 'discipline', category: 'ОКС (Объекты кап. строительства)',
+                    title: 'КР — Конструктивные решения (КЖ/КМ)', software: 'Revit, Tekla, ЛИРА-САПР/SCAD',
+                    description: 'Проектирование несущих элементов здания. Разделение на железобетон и металлоконструкции. Тесная связка геометрической модели с расчетной схемой.',
+                    modeling: 'Моделирование монолитного железобетона (КЖ) и металлокаркаса (КМ). Раскладка арматурных стержней и сеток. Моделирование сварных и болтовых узлов сопряжения металлоконструкций в Tekla с детализацией КМД.',
+                    families: 'Параметрические семейства свайных полей, столбчатых ростверков, типовых колонн, балок переменного сечения. Умные семейства анкерных болтов, закладных деталей.',
+                    dynamo: 'Автоматическая раскладка арматурных каркасов в типовых колоннах/балках, авто-генерация спецификаций арматуры по ГОСТ 21.501, скрипты автоматического разбиения монолитных плит.',
+                    programming: 'Реализация двусторонней интеграции Revit и ЛИРА-САПР через API для передачи геометрии и получения результатов армирования, кастомные ведомости расхода стали по ГОСТ на C#.',
+                    workflow: [
+                        { step: '1', title: 'Расчеты', desc: 'ЛИРА-САПР, SCAD' },
+                        { step: '2', title: 'Опалубка', desc: 'Моделирование геометрии КЖ/КМ' },
+                        { step: '3', title: 'Армирование', desc: 'Генерация стержней в Revit' },
+                        { step: '4', title: 'Деталировка', desc: 'Узлы металлокаркаса в Tekla' }
+                    ]
+                }
+            },
+
+            competencies:[
+                {
+                    id: 'comp_ar_1', title: 'Архитектурное моделирование и оформление (АР)', category: 'Моделирование',
+                    softwareIds: ['revit', 'renga'],
+                    skills: [
+                        { text: 'Моделирование стен, перекрытий и перегородок', grade: 'jun' },
+                        { text: 'Разработка параметрических дверей/окон (LOD 400)', grade: 'mid' },
+                        { text: 'Скрипты авто-квартирографии и нумерации', grade: 'mid' },
+                        { text: 'Надстройки Revit API для печати чертежей', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_kr_1', title: 'Конструктивное моделирование (КЖ/КМ)', category: 'Моделирование',
+                    softwareIds: ['revit', 'tekla', 'lira', 'scad'],
+                    skills: [
+                        { text: 'Моделирование КЖ/КМ каркаса здания', grade: 'jun' },
+                        { text: 'Сложные закладные детали и узлы сопряжений', grade: 'mid' },
+                        { text: 'Скрипты авто-армирования и ведомости расхода стали', grade: 'mid' },
+                        { text: 'API интеграция Revit с расчетными комплексами', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_1', title: 'Прикладное 3D-моделирование', category: 'Моделирование',
+                    softwareIds: ['revit', 'renga', 'tekla', 'civil3d'],
+                    skills: [
+                        { text: 'Проработка архитектурных элементов уровня LOD 100-300', grade: 'jun' },
+                        { text: 'Моделирование несущего каркаса и раскладка стержней арматуры', grade: 'mid' },
+                        { text: 'Разработка укрупненной инженерной модели здания', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_3', title: 'Междисциплинарная Координация', category: 'Координация',
+                    softwareIds: ['navis', 'pilot_bim'],
+                    skills: [
+                        { text: 'Сшивка систем координат различных разделов (МСК / Локальные)', grade: 'jun' },
+                        { text: 'Настройка интеллектуальной матрицы пересечений в Navisworks', grade: 'mid' },
+                        { text: 'Экспорт замечаний в международный формат BCF', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_5', title: 'Скриптовая автоматизация', category: 'Автоматизация',
+                    softwareIds: ['dynamo'],
+                    skills: [
+                        { text: 'Разработка визуальных нодовых алгоритмов Dynamo', grade: 'jun' },
+                        { text: 'Автоматическое пакетное заполнение параметров и марок элементов', grade: 'mid' },
+                        { text: 'Инсоляционные анализы и автоматический расчет ТЭП концепций', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_7', title: 'Национальная нормативная база ТИМ', category: 'Нормативная база',
+                    softwareIds: [],
+                    skills: [
+                        { text: 'Аудит модели на соответствие Постановлениям Правительства РФ №331 и №1431', grade: 'jun' },
+                        { text: 'Экспорт информационной модели в форматы XML ГГЭ и Главгосэкспертизы', grade: 'mid' },
+                        { text: 'Валидация атрибутивного состава данных в соответствии со стандартом ЕРЗ', grade: 'sen' }
+                    ]
+                },
+                {
+                    id: 'comp_8', title: 'Организационный менеджмент ТИМ', category: 'Управление',
+                    softwareIds: [],
+                    skills: [
+                        { text: 'Разработка технического задания на информационное моделирование (EIR)', grade: 'jun' },
+                        { text: 'Составление и регулярный аудит выполнения плана реализации ТИМ-проекта (BEP)', grade: 'mid' },
+                        { text: 'Управление рисками рассогласования проектных данных и расчет ТЭП проектной группы', grade: 'sen' }
+                    ]
+                }
+            ],
+        
+            roles: {
+                modeler: { id: 'modeler', title: 'ТИМ-Моделлер', color: 'emerald', icon: 'layers' },
+                coordinator: { id: 'coordinator', title: 'ТИМ-Координатор', color: 'indigo', icon: 'widgets' },
+                programmer: { id: 'programmer', title: 'ТИМ-Программист (BIM-dev)', color: 'rose', icon: 'code' },
+                manager: { id: 'manager', title: 'ТИМ-Менеджер', color: 'blue', icon: 'hub' }
+            },
+
+            stages: {
+                concept: {
+                    id: 'concept',
+                    title: 'ПП — Концепция (Предпроект)',
+                    desc: 'Формирование объемов, зонирование, ТЭП'
+                },
+                project: {
+                    id: 'project',
+                    title: 'Стадия П (Проектная документация)',
+                    desc: 'Прохождение экспертизы, укрупненные спецификации'
+                },
+                work: {
+                    id: 'work',
+                    title: 'Стадия РД (Рабочая документация)',
+                    desc: 'Выпуск чертежей под стройку, точная детализация'
+                }
+            },
+            
+            constructor: {
+                directions: ['oks_ar', 'oks_kr'], 
+                stages: ['project', 'work'], 
+                teams: {
+                    project: [
+                        { 
+                            id: 'p_1', role: 'manager', grade: 2, 
+                            activeCategories: ['Управление', 'Нормативная база'], 
+                            competencies: ['comp_7', 'comp_8'], 
+                            skills: ['Разработка технического задания на информационное моделирование (EIR)', 'Аудит модели на соответствие Постановлениям Правительства РФ №331 и №1431'], 
+                            softwareTags: ['revit', 'navis'], 
+                            collapsedCats: [] 
+                        },
+                        { 
+                            id: 'p_2', role: 'coordinator', grade: 2, 
+                            activeCategories: ['Координация'], 
+                            competencies: ['comp_3'], 
+                            skills: ['Сшивка систем координат различных разделов (МСК / Локальные)'], 
+                            softwareTags: ['revit', 'navis'], 
+                            collapsedCats: [] 
+                        }
+                    ],
+                    work: [
+                        { 
+                            id: 'w_1', role: 'manager', grade: 3, 
+                            activeCategories: ['Управление'], 
+                            competencies: ['comp_8'], 
+                            skills: [], 
+                            softwareTags: ['revit', 'pilot_bim'], 
+                            collapsedCats: [] 
+                        },
+                        { 
+                            id: 'w_2', role: 'coordinator', grade: 3, 
+                            activeCategories: ['Координация'], 
+                            competencies: ['comp_3'], 
+                            skills: [], 
+                            softwareTags: ['revit', 'navis'], 
+                            collapsedCats: [] 
+                        },
+                        { 
+                            id: 'w_3', role: 'modeler', grade: 2, 
+                            activeCategories: ['Моделирование'], 
+                            competencies: ['comp_ar_1', 'comp_kr_1'], 
+                            skills: [], 
+                            softwareTags: ['revit', 'tekla'], 
+                            collapsedCats: [] 
+                        }
+                    ]
+                }
+            }
+        };
+
+
+    
+
+        let currentTab = 'constructor';
+        let tempSkills = [];
+        let editingCompId = null;
+
+        function initializeApplication() {
+
+            // Отрисовка всех вкладок
+            renderSoftwareRegistry();
+            renderCustomCompetencies();
+            renderConstructorSettings();
+            renderConstructorStages();
+            renderCreatorForm();
+
+            // Аналитика
+            updateAnalytics();
+
+            // Если есть другие обновления
+            updateCounters();
+            updateFilters();
+
+            switchTab('constructor');
+
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.getElementById('tab-constructor').classList.add('hidden');
+            document.getElementById('tab-creator').classList.add('hidden');
+            document.getElementById('tab-software').classList.add('hidden');
+            document.getElementById('team-report-view').classList.add('hidden');
+            
+            document.querySelectorAll('[id^="btn-tab-"]').forEach(btn => {
+                btn.className = "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-all";
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-tab-${tabId}`).className = "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-600 transition-all";
+
+            if (tabId === 'constructor') { renderConstructorSettings(); renderConstructorStages(); updateAnalytics(); } 
+            else if (tabId === 'creator') { renderCreatorForm(); renderCustomCompetencies(); } 
+            else if (tabId === 'software') { renderSoftwareRegistry(); }
+        }
+
+        function showStatus(text, isSuccess = true) {
+            const box = document.getElementById('status-message-box');
+            const icon = document.getElementById('status-icon');
+            const textSpan = document.getElementById('status-text');
+
+            box.className = isSuccess 
+                ? "mb-4 p-4 rounded-xl border transition-all duration-300 flex items-center gap-3 text-sm bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "mb-4 p-4 rounded-xl border transition-all duration-300 flex items-center gap-3 text-sm bg-rose-50 border-rose-200 text-rose-800";
+
+            icon.textContent = isSuccess ? "check_circle" : "error";
+            textSpan.textContent = text;
+            box.classList.remove('hidden');
+            setTimeout(() => { box.classList.add('hidden'); }, 4000);
+        }
+
+        function renderConstructorSettings() {
+            const dCont = document.getElementById('constructor-directions');
+            const sCont = document.getElementById('constructor-stages');
+            dCont.innerHTML = '';
+            Object.values(PROJECT.directions).forEach(item => {
+                if (item.type !== 'discipline') return;
+                const isActive = PROJECT.constructor.directions.includes(item.id);
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-2.5 rounded-xl border transition ${isActive ? 'border-blue-200 bg-blue-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}`;
+                div.innerHTML = `<label class="flex items-center gap-2.5 text-xs text-slate-700 font-medium cursor-pointer w-full select-none"><input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" ${isActive ? 'checked' : ''} onchange="toggleConstructorDirection('${item.id}')"><span class="truncate">${item.title}</span></label>`;
+                dCont.appendChild(div);
+            });
+            sCont.innerHTML = '';
+            Object.values(PROJECT.stages).forEach(stage => {
+                const isActive = PROJECT.constructor.stages.includes(stage.id);
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-2.5 rounded-xl border transition ${isActive ? 'border-blue-200 bg-blue-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}`;
+                div.innerHTML = `<label class="flex items-center gap-2.5 text-xs text-slate-700 font-medium cursor-pointer w-full select-none" title="${stage.desc}"><input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" ${isActive ? 'checked' : ''} onchange="toggleConstructorStage('${stage.id}')"><div><span class="block">${stage.title}</span><span class="text-[10px] text-slate-400 font-normal block truncate w-60">${stage.desc}</span></div></label>`;
+                sCont.appendChild(div);
+            });
+        }
+
+        function toggleConstructorDirection(dirId) {
+            const index = PROJECT.constructor.directions.indexOf(dirId);
+            if (index > -1) { if (PROJECT.constructor.directions.length > 1) { PROJECT.constructor.directions.splice(index, 1); } else { renderConstructorSettings(); return; } } 
+            else { PROJECT.constructor.directions.push(dirId); }
+            renderConstructorSettings(); renderConstructorStages(); updateAnalytics();
+        }
+
+        function toggleConstructorStage(stageId) {
+            const index = PROJECT.constructor.stages.indexOf(stageId);
+            if (index > -1) { if (PROJECT.constructor.stages.length > 1) { PROJECT.constructor.stages.splice(index, 1); delete PROJECT.constructor.teams[stageId]; } else { renderConstructorSettings(); return; } } 
+            else { PROJECT.constructor.stages.push(stageId); if (!PROJECT.constructor.teams[stageId]) PROJECT.constructor.teams[stageId] = [{ id: Date.now() + '_init_mod', role: 'modeler', grade: 2, activeCategories: [], competencies: [], skills: [], softwareTags: [], collapsedCats: [] }]; }
+            renderConstructorSettings(); renderConstructorStages(); updateAnalytics();
+        }
+
+        function getGradeWeight(g) {
+            if (g === 'jun' || g === 1) return 1;
+            if (g === 'mid' || g === 2) return 2;
+            if (g === 'sen' || g === 3) return 3;
+            return 1;
+        }
+
+        function addCategoryToRole(stageId, memberId, category) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) {
+                if (!member.activeCategories) member.activeCategories = [];
+                if (!member.activeCategories.includes(category)) {
+                    member.activeCategories.push(category);
+                    renderConstructorStages();
+                    updateAnalytics();
+                }
+            }
+        }
+
+        function toggleCategoryCollapse(stageId, memberId, category) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) {
+                if (!member.collapsedCats) member.collapsedCats = [];
+                const idx = member.collapsedCats.indexOf(category);
+                if (idx > -1) member.collapsedCats.splice(idx, 1);
+                else member.collapsedCats.push(category);
+                renderConstructorStages();
+            }
+        }
+
+        function removeCategoryFromRole(stageId, memberId, category) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member && member.activeCategories) {
+                member.activeCategories = member.activeCategories.filter(c => c !== category);
+                // Remove competencies and skills belonging to this category
+                const compIdsToRemove = PROJECT.competencies.filter(c => c.category === category).map(c => c.id);
+                member.competencies = (member.competencies || []).filter(compId => !compIdsToRemove.includes(compId));
+                
+                const validSkillTexts = [];
+                member.competencies.forEach(compId => {
+                    const comp = PROJECT.competencies.find(c => c.id === compId);
+                    if (comp && comp.skills) {
+                        comp.skills.forEach(s => validSkillTexts.push(typeof s === 'string' ? s : s.text));
+                    }
+                });
+                member.skills = (member.skills || []).filter(s => validSkillTexts.includes(s));
+
+                renderConstructorStages();
+                updateAnalytics();
+            }
+        }
+
+        function toggleCompetencyForRole(stageId, memberId, compId) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) {
+                if (!member.competencies) member.competencies = [];
+                const idx = member.competencies.indexOf(compId);
+                if (idx > -1) {
+                    // Remove competency
+                    member.competencies.splice(idx, 1);
+                    // Also remove skills belonging to this competency
+                    const comp = PROJECT.competencies.find(c => c.id === compId);
+                    if (comp && comp.skills) {
+                        const compSkillTexts = comp.skills.map(s => typeof s === 'string' ? s : s.text);
+                        member.skills = (member.skills || []).filter(s => !compSkillTexts.includes(s));
+                    }
+                } else {
+                    // Add competency
+                    member.competencies.push(compId);
+                }
+                renderConstructorStages();
+                updateAnalytics();
+            }
+        }
+
+        function toggleSkillForRole(stageId, memberId, skillText) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) {
+                if (!member.skills) member.skills = [];
+                const index = member.skills.indexOf(skillText);
+                if (index > -1) member.skills.splice(index, 1); 
+                else member.skills.push(skillText);
+                updateAnalytics();
+            }
+        }
+
+        function renderConstructorStages() {
+            const container = document.getElementById('stages-constructor-container');
+            container.innerHTML = '';
+
+            if (PROJECT.constructor.stages.length === 0 || PROJECT.constructor.directions.length === 0) {
+                container.innerHTML = `<div class="bg-white p-12 rounded-3xl border border-slate-200 text-center flex flex-col items-center justify-center gap-4 text-slate-400"><span class="material-icons text-5xl text-slate-300">engineering</span><div><h4 class="font-bold text-slate-700 text-sm">Конструктор пуст</h4><p class="text-xs text-slate-500 mt-1">Выберите стадии проектирования и направления в левой панели.</p></div></div>`;
+                return;
+            }
+
+            const allCategoryKeys = ['Моделирование', 'Координация', 'Автоматизация', 'Нормативная база', 'Управление'];
+
+            PROJECT.constructor.stages.forEach(stageId => {
+                const stageInfo = PROJECT.stages[stageId];
+                const stageCard = document.createElement('div');
+                stageCard.className = "bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-5 mb-6";
+
+                const team = PROJECT.constructor.teams[stageId] || [];
+                stageCard.innerHTML = `<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-3 gap-2"><div><h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider">${stageInfo.title}</h3><p class="text-[11px] text-slate-500">${stageInfo.desc}</p></div><button onclick="addRoleToStage('${stageId}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition"><span class="material-icons text-base">add_circle</span> Добавить ТИМ-роль</button></div><div class="flex flex-col gap-6" id="stage-roles-${stageId}"></div>`;
+
+                container.appendChild(stageCard);
+                const rolesContainer = document.getElementById(`stage-roles-${stageId}`);
+
+                if (team.length === 0) {
+                    rolesContainer.innerHTML = `<p class="text-xs text-slate-400 text-center italic py-4">Роли не назначены. Нажмите «Добавить ТИМ-роль».</p>`;
+                } else {
+                    team.forEach(member => {
+                        const rolePreset = PROJECT.roles[member.role] || PROJECT.roles['modeler'];
+                        const roleRow = document.createElement('div');
+                        roleRow.className = "bg-slate-50 p-5 rounded-2xl border border-slate-200/80 flex flex-col relative hover:shadow-sm transition-all";
+
+                        const activeCats = member.activeCategories || [];
+                        const availableCats = allCategoryKeys.filter(c => !activeCats.includes(c));
+
+                        let availableCategoriesHTML = `
+                            <div class="flex flex-wrap items-center gap-2 mt-4 mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-1 rounded">1. Добавить категорию:</span>
+                                ${availableCats.map(cat => `
+                                    <button onclick="addCategoryToRole('${stageId}', '${member.id}', '${cat}')"
+                                            class="text-[11px] px-2.5 py-1 rounded-lg border border-dashed border-slate-300 text-slate-500 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50 transition font-medium flex items-center gap-1">
+                                        <span class="material-icons text-sm">add</span> ${cat}
+                                    </button>
+                                `).join('')}
+                                ${availableCats.length === 0 ? '<span class="text-[10px] text-slate-400 italic">Все категории добавлены</span>' : ''}
+                            </div>
+                        `;
+
+                        let activeCategoriesHTML = '';
+                        if (activeCats.length > 0) {
+                            activeCategoriesHTML = `<div class="flex flex-col gap-4 mt-2">`;
+                            
+                            activeCats.forEach(cat => {
+                                const isModelingOrCoordination = cat === 'Моделирование' || cat === 'Координация';
+                                const isCollapsed = (member.collapsedCats || []).includes(cat);
+                                const contentDisplay = isCollapsed ? 'hidden' : 'block';
+                                const collapseIcon = isCollapsed ? 'expand_more' : 'expand_less';
+                                
+                                let softwareFilterHTML = '';
+                                if (isModelingOrCoordination) {
+                                    softwareFilterHTML = `
+                                        <div class="mb-3 flex flex-wrap gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-100">
+                                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wide mr-1 flex items-center gap-0.5">
+                                                <span class="material-icons text-xs">local_offer</span> Фильтр ПО:
+                                            </span>
+                                            ${PROJECT.software.map(sw => {
+                                                const isSelectedTag = (member.softwareTags || []).includes(sw.id);
+                                                return `<button onclick="toggleSoftwareTagForRole('${stageId}', '${member.id}', '${sw.id}')" class="text-[10px] px-2 py-0.5 rounded-full font-semibold border transition ${isSelectedTag ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">${sw.name}</button>`;
+                                            }).join('')}
+                                        </div>
+                                    `;
+                                }
+
+                                const activeTags = member.softwareTags || [];
+                                const memberGradeWeight = Number(member.grade) || 1;
+
+                                // Get competencies belonging to this category
+                                const catCompetencies = PROJECT.competencies.filter(comp => {
+                                    if (comp.category !== cat) return false;
+                                    if (isModelingOrCoordination && activeTags.length > 0 && comp.softwareIds && comp.softwareIds.length > 0) {
+                                        if (!comp.softwareIds.some(sid => activeTags.includes(sid))) return false;
+                                    }
+                                    return true;
+                                });
+
+                                let competenciesBlocksHTML = '';
+                                if (catCompetencies.length === 0) {
+                                    competenciesBlocksHTML = `<p class="text-xs text-slate-400 italic py-2">Нет компетенций в этой категории для выбранных фильтров ПО.</p>`;
+                                } else {
+                                    competenciesBlocksHTML = catCompetencies.map(comp => {
+                                        const isCompSelected = (member.competencies || []).includes(comp.id);
+                                        const compSoftwareNames = comp.softwareIds ? comp.softwareIds.map(sid => {
+                                            const swObj = PROJECT.software.find(s => s.id === sid); return swObj ? swObj.name : '';
+                                        }).filter(Boolean).join(', ') : '';
+                                        const swLabel = compSoftwareNames ? `<span class="text-[9px] bg-slate-100 text-slate-500 font-bold px-1.5 py-0.5 rounded ml-2">ПО: ${compSoftwareNames}</span>` : '';
+
+                                        let skillsHtml = '';
+                                        if (isCompSelected && comp.skills && comp.skills.length > 0) {
+                                            const filteredSkills = comp.skills.filter(s => {
+                                                const sGrade = s.grade || 'jun';
+                                                return getGradeWeight(sGrade) <= memberGradeWeight;
+                                            });
+
+                                            skillsHtml = `
+                                                <div class="mt-3 pl-6 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2 bg-slate-50/70 p-3 rounded-xl">
+                                                    <span class="col-span-full text-[10px] font-bold uppercase tracking-wider text-indigo-600">3. Выберите навыки компетенции:</span>
+                                                    ${filteredSkills.map(skillItem => {
+                                                        const isSkillChecked = (member.skills || []).includes(skillItem.text);
+                                                        const sGrade = skillItem.grade || 'jun';
+                                                        const sGradeClass = sGrade === 'sen' ? 'bg-rose-100 text-rose-800 border-rose-200' : sGrade === 'mid' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                                                        return `
+                                                            <label class="flex items-start gap-2 hover:bg-white p-2 rounded-xl cursor-pointer select-none transition-all border border-slate-200/60">
+                                                                <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 mt-0.5" ${isSkillChecked ? 'checked' : ''} onchange="toggleSkillForRole('${stageId}', '${member.id}', '${skillItem.text.replace(/'/g, "\\'")}')">
+                                                                <div class="flex-1 flex flex-col gap-0.5">
+                                                                    <span class="text-xs text-slate-700 leading-tight">${skillItem.text}</span>
+                                                                    <span class="self-start text-[8px] font-bold px-1.5 py-0.2 rounded uppercase border ${sGradeClass}">${sGrade}</span>
+                                                                </div>
+                                                            </label>
+                                                        `;
+                                                    }).join('')}
+                                                    ${filteredSkills.length === 0 ? '<span class="text-[11px] text-slate-400 italic col-span-full">Нет навыков под текущий грейд (Lvl ' + member.grade + ')</span>' : ''}
+                                                </div>
+                                            `;
+                                        }
+
+                                        return `
+                                            <div class="bg-white p-3.5 rounded-xl border ${isCompSelected ? 'border-indigo-300 bg-indigo-50/20 shadow-xs' : 'border-slate-200'} transition-all">
+                                                <label class="flex items-center justify-between cursor-pointer select-none">
+                                                    <div class="flex items-center gap-2.5">
+                                                        <input type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${isCompSelected ? 'checked' : ''} onchange="toggleCompetencyForRole('${stageId}', '${member.id}', '${comp.id}')">
+                                                        <span class="text-xs font-bold text-slate-800">2. Компетенция: ${comp.title} ${swLabel}</span>
+                                                    </div>
+                                                    <span class="text-[10px] text-slate-400 font-semibold">${comp.skills ? comp.skills.length : 0} навыков</span>
+                                                </label>
+                                                ${skillsHtml}
+                                            </div>
+                                        `;
+                                    }).join('');
+                                }
+
+                                activeCategoriesHTML += `
+                                    <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+                                        <div class="bg-slate-100/70 px-4 py-2.5 flex justify-between items-center border-b border-slate-200/60">
+                                            <div class="flex items-center gap-2">
+                                                <span class="material-icons text-blue-600 text-sm">folder_open</span>
+                                                <span class="font-bold text-xs text-slate-700 uppercase tracking-wider">Категория: ${cat}</span>
+                                                <span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full">${catCompetencies.length} комп.</span>
+                                            </div>
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="toggleCategoryCollapse('${stageId}', '${member.id}', '${cat}')" class="text-slate-400 hover:text-slate-600 p-1" title="Свернуть/Развернуть">
+                                                    <span class="material-icons text-base">${collapseIcon}</span>
+                                                </button>
+                                                <button onclick="removeCategoryFromRole('${stageId}', '${member.id}', '${cat}')" class="text-slate-400 hover:text-rose-600 p-1" title="Удалить категорию">
+                                                    <span class="material-icons text-base">close</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="p-4 ${contentDisplay} flex flex-col gap-3">
+                                            ${softwareFilterHTML}
+                                            ${competenciesBlocksHTML}
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            activeCategoriesHTML += `</div>`;
+                        } else {
+                            activeCategoriesHTML = `<div class="mt-4 p-4 border border-dashed border-slate-300 rounded-xl text-center"><span class="text-xs text-slate-400 italic">Категории не выбраны. Нажмите «+ Добавить категорию» выше.</span></div>`;
+                        }
+
+                        roleRow.innerHTML = `
+                            <button onclick="removeRoleFromStage('${stageId}', '${member.id}')" class="absolute top-5 right-5 text-slate-400 hover:text-rose-600 transition" title="Удалить роль">
+                                <span class="material-icons text-lg">delete</span>
+                            </button>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pr-10">
+                                <div class="md:col-span-5 flex flex-col gap-1">
+                                    <label class="text-[10px] uppercase font-bold text-slate-400">Роль в проекте</label>
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-icons text-base text-${rolePreset.color}-500">${rolePreset.icon}</span>
+                                        <select onchange="updateRoleField('${stageId}', '${member.id}', 'role', this.value)" class="bg-white border border-slate-300 rounded-lg text-xs p-1.5 w-full focus:ring-blue-500 focus:border-blue-500 font-semibold text-slate-700">
+                                            ${Object.values(PROJECT.roles).map(p => `<option value="${p.id}" ${member.role === p.id ? 'selected' : ''}>${p.title}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="md:col-span-5 flex flex-col gap-1">
+                                    <label class="text-[10px] uppercase font-bold text-slate-400">Уровень квалификации</label>
+                                    <div class="flex gap-1">
+                                        <button onclick="updateRoleField('${stageId}', '${member.id}', 'grade', 1)" class="flex-1 text-[10px] py-1.5 rounded font-bold transition ${member.grade === 1 ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'}">Lvl 1 (Jun)</button>
+                                        <button onclick="updateRoleField('${stageId}', '${member.id}', 'grade', 2)" class="flex-1 text-[10px] py-1.5 rounded font-bold transition ${member.grade === 2 ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'}">Lvl 2 (Mid)</button>
+                                        <button onclick="updateRoleField('${stageId}', '${member.id}', 'grade', 3)" class="flex-1 text-[10px] py-1.5 rounded font-bold transition ${member.grade === 3 ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'}">Lvl 3 (Sen)</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${availableCategoriesHTML}
+                            ${activeCategoriesHTML}
+                        `;
+                        rolesContainer.appendChild(roleRow);
+                    });
+                }
+            });
+        }
+
+        function toggleSoftwareTagForRole(stageId, memberId, softwareId) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) {
+                if (!member.softwareTags) member.softwareTags = [];
+                const index = member.softwareTags.indexOf(softwareId);
+                if (index > -1) member.softwareTags.splice(index, 1); else member.softwareTags.push(softwareId);
+                renderConstructorStages(); updateAnalytics();
+            }
+        }
+
+        function addRoleToStage(stageId) {
+            const newId = Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+            if (!PROJECT.constructor.teams[stageId]) PROJECT.constructor.teams[stageId] = [];
+            PROJECT.constructor.teams[stageId].push({ id: newId, role: 'modeler', grade: 2, activeCategories: [], competencies: [], skills: [], softwareTags: [], collapsedCats: [] });
+            renderConstructorStages(); updateAnalytics();
+        }
+
+        function removeRoleFromStage(stageId, memberId) {
+            PROJECT.constructor.teams[stageId] = PROJECT.constructor.teams[stageId].filter(m => m.id !== memberId);
+            renderConstructorStages(); updateAnalytics();
+        }
+
+        function updateRoleField(stageId, memberId, field, value) {
+            const member = PROJECT.constructor.teams[stageId].find(m => m.id === memberId);
+            if (member) { member[field] = value; renderConstructorStages(); updateAnalytics(); }
+        }
+
+        function updateAnalytics() {
+            let totalRoles = 0; let sumGrade = 0; let hasProgrammer = false; let hasCoordinator = false; let hasManager = false;
+            PROJECT.constructor.stages.forEach(stageId => {
+                const team = PROJECT.constructor.teams[stageId] || [];
+                team.forEach(member => {
+                    totalRoles++; sumGrade += Number(member.grade);
+                    if (member.role === 'programmer') hasProgrammer = true;
+                    if (member.role === 'coordinator') hasCoordinator = true;
+                    if (member.role === 'manager') hasManager = true;
+                });
+            });
+            document.getElementById('stat-total-roles').textContent = totalRoles;
+            document.getElementById('stat-avg-level').textContent = totalRoles > 0 ? (sumGrade / totalRoles).toFixed(1) : '1.0';
+            const autoElem = document.getElementById('stat-automation');
+            if (hasProgrammer) { autoElem.textContent = 'Экстремальная'; autoElem.className = 'font-bold text-rose-500'; } 
+            else if (totalRoles > 3) { autoElem.textContent = 'Высокая (Dynamo)'; autoElem.className = 'font-bold text-amber-500'; } 
+            else { autoElem.textContent = 'Базовая'; autoElem.className = 'font-bold text-slate-400'; }
+            const safeElem = document.getElementById('stat-safety');
+            if (hasCoordinator && hasManager) { safeElem.textContent = 'Гарантированная'; safeElem.className = 'font-bold text-emerald-500'; } 
+            else if (hasCoordinator) { safeElem.textContent = 'Оптимальная'; safeElem.className = 'font-bold text-blue-500'; } 
+            else { safeElem.textContent = 'Критический Риск'; safeElem.className = 'font-bold text-red-500'; }
+        }
+
+        function renderSoftwareRegistry() {
+            const grid = document.getElementById('software-registry-grid'); grid.innerHTML = '';
+            document.getElementById('badge-software-count').textContent = PROJECT.software.length;
+            PROJECT.software.forEach(sw => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all flex flex-col gap-3 relative";
+                let iconColor = "text-blue-600 bg-blue-50";
+                if (sw.category.includes("Расчет")) iconColor = "text-purple-600 bg-purple-50";
+                if (sw.category.includes("Инфраструктура")) iconColor = "text-emerald-600 bg-emerald-50";
+                if (sw.category.includes("Автоматизация")) iconColor = "text-amber-600 bg-amber-50";
+                if (sw.category.includes("Координация")) iconColor = "text-rose-600 bg-rose-50";
+                card.innerHTML = `<button onclick="deleteSoftware('${sw.id}')" class="absolute top-4 right-4 text-slate-400 hover:text-rose-600 transition"><span class="material-icons text-base">delete</span></button><div class="flex items-center gap-3"><span class="material-icons p-2.5 rounded-xl text-lg ${iconColor}">developer_board</span><div><h4 class="font-extrabold text-sm text-slate-800">${sw.name}</h4><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${sw.vendor || 'Неизвестно'}</span></div></div><p class="text-xs text-slate-500 leading-relaxed min-h-[40px]">${sw.desc}</p><div class="mt-auto pt-2.5 border-t border-slate-100 flex justify-between items-center text-[10px]"><span class="font-semibold text-slate-400 uppercase">Категория:</span><span class="px-2 py-0.5 rounded font-bold text-slate-600 bg-slate-100">${sw.category}</span></div>`;
+                grid.appendChild(card);
+            });
+        }
+        function openNewSoftwareModal() { document.getElementById('sw-name').value = ''; document.getElementById('sw-vendor').value = ''; document.getElementById('sw-desc').value = ''; document.getElementById('sw-category').selectedIndex = 0; document.getElementById('software-modal').classList.remove('hidden'); }
+        function closeSoftwareModal() { document.getElementById('software-modal').classList.add('hidden'); }
+        function saveNewSoftware() {
+            const name = document.getElementById('sw-name').value.trim(); const vendor = document.getElementById('sw-vendor').value.trim(); const category = document.getElementById('sw-category').value; const desc = document.getElementById('sw-desc').value.trim();
+            if (!name) return showStatus('Укажите название программного комплекса', false);
+            const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            if (PROJECT.software.some(sw => sw.id === id)) return showStatus('ПО с таким именем уже зарегистрировано', false);
+            PROJECT.software.push({ id, name, vendor, category, desc: desc || 'Информационное программное обеспечение.' });
+            closeSoftwareModal(); renderSoftwareRegistry(); showStatus(`Программный пакет "${name}" успешно внесен в ТИМ-Реестр.`);
+        }
+        function deleteSoftware(id) { PROJECT.software = PROJECT.software.filter(sw => sw.id !== id); renderSoftwareRegistry(); showStatus('Программный комплекс удален из ТИМ-Реестра'); }
+
+        function renderCreatorForm() {
+            const container = document.getElementById('comp-software-checkboxes'); container.innerHTML = '';
+            PROJECT.software.forEach(sw => {
+                const label = document.createElement('label'); label.className = "flex items-start gap-2 p-1.5 hover:bg-slate-50 rounded-lg cursor-pointer text-xs text-slate-600";
+                label.innerHTML = `<input type="checkbox" value="${sw.id}" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 mt-0.5"><span class="leading-tight font-medium">${sw.name}</span>`; container.appendChild(label);
+            });
+        }
+        function addTemporarySkillToList() {
+            const input = document.getElementById('skill-input-temp'); 
+            const gradeSelect = document.getElementById('skill-grade-temp');
+            const val = input.value.trim();
+            const grade = gradeSelect.value;
+            if (!val) return showStatus('Введите текст навыка', false);
+            tempSkills.push({ text: val, grade: grade }); 
+            input.value = ''; 
+            renderTemporarySkills();
+        }
+        function renderTemporarySkills() {
+            const ul = document.getElementById('temporary-skills-list');
+            if (tempSkills.length === 0) { ul.innerHTML = `<li class="text-[11px] text-slate-400 italic">Навыки еще не добавлены</li>`; return; }
+            ul.innerHTML = tempSkills.map((s, idx) => {
+                const gradeBadgeClass = s.grade === 'sen' ? 'bg-rose-100 text-rose-800 border-rose-200' : s.grade === 'mid' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                const gradeLabel = s.grade.toUpperCase();
+                return `<li class="flex items-center justify-between text-[11px] bg-indigo-50/50 text-indigo-900 border border-indigo-100 rounded-lg px-2.5 py-1.5 gap-2"><span class="truncate flex-1">${s.text}</span><div class="flex items-center gap-2 shrink-0"><span class="text-[9px] font-bold px-2 py-0.5 rounded border ${gradeBadgeClass}">${gradeLabel}</span><button onclick="removeTemporarySkill(${idx})" class="text-indigo-400 hover:text-indigo-900 transition flex items-center"><span class="material-icons text-sm">cancel</span></button></div></li>`;
+            }).join('');
+        }
+        function removeTemporarySkill(index) { tempSkills.splice(index, 1); renderTemporarySkills(); }
+        
+        function editCompetency(id) {
+            const comp = PROJECT.competencies.find(c => c.id === id);
+            if (!comp) return;
+            editingCompId = id;
+            document.getElementById('comp-title').value = comp.title;
+            document.getElementById('comp-category').value = comp.category;
+            
+            document.querySelectorAll('#comp-software-checkboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = (comp.softwareIds || []).includes(cb.value);
+            });
+            
+            tempSkills = (comp.skills || []).map(s => typeof s === 'string' ? { text: s, grade: 'jun' } : { ...s });
+            renderTemporarySkills();
+            
+            document.getElementById('text-save-competency').textContent = 'Обновить компетенцию';
+            document.getElementById('btn-save-competency').classList.replace('bg-indigo-600', 'bg-emerald-600');
+            document.getElementById('btn-save-competency').classList.replace('hover:bg-indigo-700', 'hover:bg-emerald-700');
+            document.getElementById('icon-save-competency').textContent = 'edit';
+            document.getElementById('btn-cancel-edit-competency').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditCompetency() {
+            editingCompId = null;
+            document.getElementById('comp-title').value = '';
+            document.getElementById('comp-category').selectedIndex = 0;
+            document.querySelectorAll('#comp-software-checkboxes input[type="checkbox"]').forEach(cb => cb.checked = false);
+            tempSkills = [];
+            renderTemporarySkills();
+            
+            document.getElementById('text-save-competency').textContent = 'Сохранить и обновить систему';
+            document.getElementById('btn-save-competency').classList.replace('bg-emerald-600', 'bg-indigo-600');
+            document.getElementById('btn-save-competency').classList.replace('hover:bg-emerald-700', 'hover:bg-indigo-700');
+            document.getElementById('icon-save-competency').textContent = 'save';
+            document.getElementById('btn-cancel-edit-competency').classList.add('hidden');
+        }
+
+        function saveNewCompetency() {
+            const title = document.getElementById('comp-title').value.trim(); 
+            const category = document.getElementById('comp-category').value;
+            const selectedSoftware = []; 
+            document.querySelectorAll('#comp-software-checkboxes input[type="checkbox"]').forEach(cb => { if (cb.checked) selectedSoftware.push(cb.value); });
+            
+            if (!title) return showStatus('Укажите название компетенции', false);
+            if (tempSkills.length === 0) return showStatus('Добавьте хотя бы один прикладной навык', false);
+            
+            if (editingCompId) {
+                const compIndex = PROJECT.competencies.findIndex(c => c.id === editingCompId);
+                if (compIndex > -1) {
+                    PROJECT.competencies[compIndex] = { ...PROJECT.competencies[compIndex], title, category, softwareIds: selectedSoftware, skills: [...tempSkills] };
+                    showStatus(`Компетенция "${title}" успешно обновлена!`);
+                }
+                cancelEditCompetency();
+            } else {
+                PROJECT.competencies.push({ id: 'comp_custom_' + Date.now(), title, category, softwareIds: selectedSoftware, skills: [...tempSkills] });
+                showStatus(`Компетенция "${title}" успешно создана!`);
+                document.getElementById('comp-title').value = ''; 
+                tempSkills = []; 
+                renderTemporarySkills(); 
+                renderCreatorForm(); 
+            }
+            
+            // Clean up invalid competencies and skills across roles after modification
+            Object.values(PROJECT.constructor.teams).forEach(team => {
+                team.forEach(member => {
+                    if (!member.competencies) member.competencies = [];
+                    // Keep only competencies that still exist
+                    const validCompIds = PROJECT.competencies.map(c => c.id);
+                    member.competencies = member.competencies.filter(cid => validCompIds.includes(cid));
+
+                    // Re-filter skills to only include those belonging to selected competencies
+                    const validSkillTexts = [];
+                    member.competencies.forEach(cid => {
+                        const comp = PROJECT.competencies.find(c => c.id === cid);
+                        if (comp && comp.skills) {
+                            comp.skills.forEach(s => validSkillTexts.push(typeof s === 'string' ? s : s.text));
+                        }
+                    });
+                    member.skills = (member.skills || []).filter(s => validSkillTexts.includes(s));
+                });
+            });
+
+            renderConstructorStages();
+            updateAnalytics();
+            renderCustomCompetencies(); // FIXED: explicitly re-render competency list after saving/editing
+        }
+
+        function renderCustomCompetencies() {
+            const container = document.getElementById('custom-competencies-container'); 
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const searchInput = document.getElementById('comp-search-input');
+            const categoryFilter = document.getElementById('comp-filter-category');
+            
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const selectedCat = categoryFilter ? categoryFilter.value : 'ALL';
+
+            const filteredList = PROJECT.competencies.filter(comp => {
+                if (selectedCat !== 'ALL' && comp.category !== selectedCat) return false;
+                if (query) {
+                    const matchTitle = comp.title.toLowerCase().includes(query);
+                    const matchCat = comp.category.toLowerCase().includes(query);
+                    const matchSkill = (comp.skills || []).some(s => (typeof s === 'string' ? s : s.text).toLowerCase().includes(query));
+                    if (!matchTitle && !matchCat && !matchSkill) return false;
+                }
+                return true;
+            });
+
+            const countBadge = document.getElementById('custom-comp-count');
+            if (countBadge) {
+                countBadge.textContent = `${filteredList.length} из ${PROJECT.competencies.length}`;
+            }
+
+            if (filteredList.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs italic bg-slate-50 rounded-2xl border border-dashed border-slate-200">Компетенции не найдены по заданному фильтру</div>`;
+                return;
+            }
+
+            filteredList.forEach(comp => {
+                const card = document.createElement('div'); 
+                const isCustom = comp.id.startsWith('comp_custom_') || !['comp_ar_1', 'comp_kr_1', 'comp_1', 'comp_3', 'comp_5', 'comp_7', 'comp_8'].includes(comp.id);
+                card.className = `p-4 rounded-2xl border transition-all ${isCustom ? 'bg-indigo-50/30 border-indigo-200' : 'bg-white border-slate-200'}`;
+                
+                const softwareNames = (comp.softwareIds || []).map(sid => { const f = PROJECT.software.find(sw => sw.id === sid); return f ? f.name : sid; }).join(', ');
+                const softwareBadge = (comp.softwareIds && comp.softwareIds.length > 0) ? `<span class="text-[9px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-semibold border border-slate-200/50">ПО: ${softwareNames}</span>` : '<span class="text-[9px] text-slate-400">ПО не привязано</span>';
+                const customBadge = isCustom ? `<span class="text-[9px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider">Кастомная</span>` : `<span class="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">Базовая</span>`;
+                
+                const editBtn = `<button onclick="editCompetency('${comp.id}')" class="text-slate-400 hover:text-indigo-600 transition" title="Редактировать компетенцию"><span class="material-icons text-sm">edit</span></button>`;
+                const deleteBtn = isCustom ? `<button onclick="deleteCustomCompetency('${comp.id}')" class="text-slate-400 hover:text-rose-600 transition" title="Удалить"><span class="material-icons text-sm">delete</span></button>` : '';
+
+                const skillsHtml = (comp.skills || []).map(s => {
+                    const skillText = typeof s === 'string' ? s : s.text;
+                    const skillGrade = typeof s === 'string' ? 'jun' : (s.grade || 'jun');
+                    const gradeBadgeClass = skillGrade === 'sen' ? 'bg-rose-100 text-rose-800' : skillGrade === 'mid' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+                    return `<li class="flex items-center justify-between gap-2 py-0.5"><span>• ${skillText}</span><span class="text-[8px] font-bold px-1.5 py-0.2 rounded uppercase shrink-0 ${gradeBadgeClass}">${skillGrade}</span></li>`;
+                }).join('');
+
+                card.innerHTML = `<div class="flex justify-between items-start mb-2 gap-2"><div><span class="text-[9px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md uppercase font-extrabold tracking-wider mb-1 inline-block">${comp.category}</span><h4 class="font-bold text-xs text-slate-800 leading-snug">${comp.title}</h4></div><div class="flex gap-1 items-center">${customBadge}${editBtn}${deleteBtn}</div></div><ul class="flex flex-col gap-1 pl-3 text-[11px] text-slate-600 mt-2 border-l border-slate-200 ml-1">${skillsHtml}</ul><div class="flex justify-between items-center mt-3 pt-2.5 border-t border-slate-100/60">${softwareBadge}</div>`;
+                container.appendChild(card);
+            });
+        }
+        function deleteCustomCompetency(id) { PROJECT.competencies = PROJECT.competencies.filter(c => c.id !== id); renderCustomCompetencies(); showStatus('Кастомная компетенция удалена'); }
+
+        function exportProject() {
+             PROJECT.version = "2.0";
+            PROJECT.modified = new Date().toISOString();
+
+            const json = JSON.stringify(PROJECT, null, 4);
+
+            const blob = new Blob([json], {
+                type: "application/json"
+            });
+
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = (PROJECT.name || "BIM_Project") + ".json";
+            a.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+        function importProject(event) {
+
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+
+                try {
+
+                    const data = JSON.parse(e.target.result);
+
+                    Object.keys(PROJECT).forEach(key => delete PROJECT[key]);
+                    Object.assign(PROJECT, data);
+
+                    ///tializeApplication();
+                    switchTab(currentTab);
+
+                    showStatus("Проект успешно импортирован.");
+
+                } catch (err) {
+
+                    console.error(err);
+                    showStatus("Ошибка импорта проекта.");
+
+                }
+
+            };
+
+            reader.readAsText(file);
+
+        }
+
+
+        function buildReportText() {
+            let txt = `========================================================\n`;
+            txt += `ПАСПОРТ РЕСУРСНОЙ ТИМ-МОДЕЛИ ПРОЕКТА\n`;
+            txt += `Дата формирования: ${new Date().toLocaleDateString()}\n`;
+            txt += `Разделы: ${PROJECT.constructor.directions.map(id => PROJECT.directions[id] ? PROJECT.directions[id].title : id).join(', ')}\n`;
+            txt += `Стадии: ${PROJECT.constructor.stages.map(id => PROJECT.stages[id] ? PROJECT.stages[id].title : id).join(', ')}\n`;
+            txt += `========================================================\n\n`;
+
+            PROJECT.constructor.stages.forEach(stageId => {
+                const stageInfo = PROJECT.stages[stageId];
+                const team = PROJECT.constructor.teams[stageId] || [];
+                txt += `--- СТАДИЯ: ${stageInfo.title} ---\n`;
+                if (team.length === 0) {
+                    txt += `(Роли не определены)\n\n`;
+                } else {
+                    team.forEach((m, idx) => {
+                        const rolePreset = PROJECT.roles[m.role] || PROJECT.roles['modeler'];
+                        const swList = m.softwareTags && m.softwareTags.length > 0 
+                            ? m.softwareTags.map(sid => { const swObj = PROJECT.software.find(s => s.id === sid); return swObj ? swObj.name : sid; }).join(', ') 
+                            : 'Авто';
+                        txt += `${idx + 1}. ${rolePreset.title} | Level ${m.grade} | ПО: ${swList}\n`;
+                        if (m.competencies && m.competencies.length > 0) {
+                            txt += `   Выбранные компетенции:\n`;
+                            m.competencies.forEach(cid => {
+                                const comp = PROJECT.competencies.find(c => c.id === cid);
+                                if (comp) txt += `    - [${comp.category}] ${comp.title}\n`;
+                            });
+                        }
+                        if (m.skills && m.skills.length > 0) {
+                            txt += `   Закрепленные навыки:\n`;
+                            m.skills.forEach(s => txt += `    - ${s}\n`);
+                        }
+                    });
+                    txt += `\n`;
+                }
+            });
+            return txt;
+        }
+
+        function exportTeamToTXT() {
+            const txt = buildReportText();
+            const dataStr = "data:text/plain;charset=utf-8," + encodeURIComponent(txt);
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `ТИМ_Отчет_${new Date().toISOString().slice(0,10)}.txt`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showStatus("Текстовый ТИМ-отчет сохранен!");
+        }
+
+        function copyReportToClipboard() {
+            const txt = buildReportText();
+            const textarea = document.createElement('textarea');
+            textarea.value = txt;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showStatus("Текст ТИМ-отчета скопирован в буфер обмена!");
+            } catch (err) {
+                showStatus("Не удалось скопировать текст", false);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openDirectionModal() { document.getElementById('dir-name').value = ''; document.getElementById('direction-modal').classList.remove('hidden'); }
+        function closeDirectionModal() { document.getElementById('direction-modal').classList.add('hidden'); }
+        function saveNewDirection() {
+            const name = document.getElementById('dir-name').value.trim();
+            if (!name) return showStatus('Введите название направления', false);
+            const id = 'dir_' + Date.now();
+            PROJECT.directions[id] = { id: id, type: 'discipline', category: 'Кастомное направление', title: name, software: '', description: '', modeling: '', families: '', dynamo: '', programming: '', workflow: [] };
+            closeDirectionModal();
+            renderConstructorSettings();
+            showStatus(`Направление "${name}" добавлено`);
+        }
+
+        function openStageModal() { document.getElementById('stage-name').value = ''; document.getElementById('stage-desc').value = ''; document.getElementById('stage-modal').classList.remove('hidden'); }
+        function closeStageModal() { document.getElementById('stage-modal').classList.add('hidden'); }
+        function saveNewStage() {
+            const name = document.getElementById('stage-name').value.trim();
+            const desc = document.getElementById('stage-desc').value.trim();
+            if (!name) return showStatus('Введите название стадии', false);
+            const id = 'stg_' + Date.now();
+            PROJECT.stages[id] = { id: id, title: name, desc: desc };
+            closeStageModal();
+            renderConstructorSettings();
+            showStatus(`Стадия "${name}" добавлена`);
+        }
+
+        function generateTeamReport() {
+            const reportView = document.getElementById('team-report-view');
+            const today = new Date(); document.getElementById('report-date').textContent = today.getDate().toString().padStart(2, '0') + '.' + (today.getMonth() + 1).toString().padStart(2, '0') + '.' + today.getFullYear();
+            document.getElementById('report-directions-list').textContent = PROJECT.constructor.directions.map(id => PROJECT.directions[id] ? PROJECT.directions[id].title : id).join(' / ');
+            document.getElementById('report-stages-list').textContent = PROJECT.constructor.stages.map(id => PROJECT.stages[id] ? PROJECT.stages[id].title.split(' — ')[0] : id).join(', ');
+            let totalCount = 0; PROJECT.constructor.stages.forEach(stageId => { totalCount += (PROJECT.constructor.teams[stageId] || []).length; });
+            document.getElementById('report-total-count').textContent = `${totalCount} специалистов`;
+
+            const breakdownContainer = document.getElementById('report-stages-breakdown'); breakdownContainer.innerHTML = '';
+            PROJECT.constructor.stages.forEach(stageId => {
+                const stageInfo = PROJECT.stages[stageId]; const team = PROJECT.constructor.teams[stageId] || [];
+                const stageSection = document.createElement('div'); stageSection.className = "border-t border-slate-200 pt-4";
+                let rolesHTML = '';
+                if (team.length === 0) { rolesHTML = `<p class="text-xs text-slate-400 italic">На этой стадии роли не определены.</p>`; } 
+                else {
+                    rolesHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse"><thead><tr class="border-b border-slate-200 text-slate-400"><th class="py-2 font-semibold">Роль</th><th class="py-2 font-semibold">Грейд</th><th class="py-2 font-semibold">Связанное ПО</th><th class="py-2 font-semibold">Выбранные компетенции и навыки</th></tr></thead><tbody>
+                        ${team.map(m => {
+                            const rolePreset = PROJECT.roles[m.role] || PROJECT.roles['modeler'];
+                            const compsList = m.competencies && m.competencies.length > 0 ? m.competencies.map(cid => {
+                                const comp = PROJECT.competencies.find(c => c.id === cid);
+                                return comp ? `<span class="inline-block bg-indigo-50 text-indigo-700 rounded px-1.5 py-0.5 text-[9px] mr-1 mb-1 font-semibold border border-indigo-200">▪ ${comp.title}</span>` : '';
+                            }).join('') : '';
+                            const skillsList = m.skills && m.skills.length > 0 ? m.skills.map(s => `<span class="inline-block bg-slate-100 text-slate-700 rounded px-1.5 py-0.5 text-[9px] mr-1 mb-1 border border-slate-200/50">• ${s}</span>`).join('') : `<span class="text-slate-400 italic text-[10px]">Навыки не выбраны</span>`;
+                            const softwareBadge = `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px]">${m.softwareTags && m.softwareTags.length > 0 ? m.softwareTags.map(sid => { const swObj = PROJECT.software.find(sw => sw.id === sid); return swObj ? swObj.name : sid; }).join(', ') : 'Автовыбор'}</span>`;
+                            return `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="py-3 font-bold text-slate-800">${rolePreset.title}</td><td class="py-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]">Level ${m.grade}</span></td><td class="py-3">${softwareBadge}</td><td class="py-3 max-w-sm"><div class="flex flex-wrap mb-1">${compsList}</div><div class="flex flex-wrap">${skillsList}</div></td></tr>`;
+                        }).join('')}
+                    </tbody></table></div>`;
+                }
+                stageSection.innerHTML = `<h4 class="font-extrabold text-slate-800 text-xs uppercase tracking-wide mb-2 flex items-center gap-1.5"><span class="material-icons text-blue-500 text-sm">label_important</span> ${stageInfo.title}</h4>${rolesHTML}`;
+                breakdownContainer.appendChild(stageSection);
+            });
+            document.getElementById('tab-constructor').classList.add('hidden'); reportView.classList.remove('hidden');
+        }
+        function closeReportView() { document.getElementById('team-report-view').classList.add('hidden'); document.getElementById('tab-constructor').classList.remove('hidden'); }
+
+        window.addEventListener('DOMContentLoaded', initializeApplication);
+    </script>
+</body>
+</html>
